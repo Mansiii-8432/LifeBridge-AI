@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBridge AI - Emergency Response & Disaster Assistant</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons Web Font -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Shell -->
+  <div class="app-container">
+    
+    <!-- Top Alert Ticker -->
+    <div class="alert-ticker-container">
+      <div class="ticker-label">
+        <i data-lucide="alert-triangle"></i> LIVE ALERT:
+      </div>
+      <div class="ticker-wrapper">
+        <div class="ticker-content" id="alert-ticker">
+          Cyclone warning active in southern coastal zones. Shelters 3 & 4 are at capacity. Safe evacuation route via Highway 12 is fully open.
+        </div>
+      </div>
+      <div class="ticker-status" id="self-status-indicator">
+        <span class="status-dot green"></span>
+        <span class="status-text">Your Status: Safe</span>
+        <button class="status-btn-change" onclick="toggleStatusModal()">Update</button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <i data-lucide="shield-alert"></i>
+        </div>
+        <div class="brand-text">
+          <h1>LifeBridge AI</h1>
+          <span class="tagline">Disaster Response & Safety Hub</span>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="map-panel">
+          <i data-lucide="map"></i> Live Map & Navigation
+        </button>
+        <button class="nav-tab" data-tab="ai-assistant-panel">
+          <i data-lucide="bot"></i> AI Response Assistant
+        </button>
+        <button class="nav-tab" data-tab="missing-registry-panel">
+          <i data-lucide="users"></i> Missing Board
+        </button>
+        <button class="nav-tab" data-tab="community-aid-panel">
+          <i data-lucide="heart-handshake"></i> Community Aid
+        </button>
+        <button class="nav-tab" data-tab="supply-planner-panel">
+          <i data-lucide="package-check"></i> Supply Planner
+        </button>
+        <button class="nav-tab" data-tab="dashboard-stats-panel">
+          <i data-lucide="line-chart"></i> Crisis Stats
+        </button>
+      </nav>
+      <div class="header-actions">
+        <button class="sos-trigger-btn" onclick="triggerSOS()">
+          <i data-lucide="phone-call"></i> SOS EMERGENCY
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-body">
+      
+      <!-- TAB 1: Live Map & Navigation -->
+      <section class="tab-panel active" id="map-panel">
+        <div class="map-layout">
+          <!-- Left Sidebar Controls -->
+          <div class="map-controls-card">
+            <h3>Map Filters & Tools</h3>
+            <div class="filter-group">
+              <label class="filter-item">
+                <input type="checkbox" checked id="filter-shelters" onchange="filterMapMarkers()">
+                <span class="marker-bullet shelter"></span> Open Shelters
+              </label>
+              <label class="filter-item">
+                <input type="checkbox" checked id="filter-hazards" onchange="filterMapMarkers()">
+                <span class="marker-bullet hazard"></span> Hazards & Blockages
+              </label>
+              <label class="filter-item">
+                <input type="checkbox" checked id="filter-medical" onchange="filterMapMarkers()">
+                <span class="marker-bullet medical"></span> Medical Stations
+              </label>
+              <label class="filter-item">
+                <input type="checkbox" checked id="filter-flooded" onchange="filterMapMarkers()">
+                <span class="marker-bullet flooded"></span> Water Logging Depth
+              </label>
+            </div>
+
+            <hr class="card-divider">
+
+            <!-- Route Finder Widget -->
+            <div class="route-finder-widget">
+              <h4><i data-lucide="navigation"></i> Safe Route Finder</h4>
+              <p class="widget-subtitle">Calculate path avoiding active hazard sectors</p>
+              <div class="form-group">
+                <label>Current Zone</label>
+                <select id="route-start" class="form-select">
+                  <option value="Sector A">Sector A (North)</option>
+                  <option value="Sector B">Sector B (East-Side)</option>
+                  <option value="Sector C" selected>Sector C (Downtown)</option>
+                  <option value="Sector D">Sector D (South Coast)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Target Safe Shelter</label>
+                <select id="route-end" class="form-select">
+                  <option value="Shelter 1">Shelter 1 - North High School</option>
+                  <option value="Shelter 2">Shelter 2 - Community Stadium</option>
+                  <option value="Shelter 3">Shelter 3 - Hilltop Arena (Safe)</option>
+                </select>
+              </div>
+              <button class="action-btn-primary" onclick="calculateSafeRoute()">
+                Calculate Safe Route
+              </button>
+              <div id="route-result-box" class="route-result-alert hidden">
+                <!-- Result will populate here -->
+              </div>
+            </div>
+
+            <hr class="card-divider">
+
+            <!-- Report Incident Form -->
+            <div class="report-incident-widget">
+              <h4><i data-lucide="megaphone"></i> Report Local Hazard</h4>
+              <div class="form-group">
+                <label>Hazard Type</label>
+                <select id="report-type" class="form-select">
+                  <option value="hazard">Road Blockage (Tree / Power Line)</option>
+                  <option value="flooded">Severe Flooding / Water Logging</option>
+                  <option value="medical">Medical Need / Injury Spot</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Location Sector</label>
+                <select id="report-sector" class="form-select">
+                  <option value="Sector A">Sector A (North)</option>
+                  <option value="Sector B">Sector B (East)</option>
+                  <option value="Sector C">Sector C (Downtown)</option>
+                  <option value="Sector D">Sector D (South Coast)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Details / Description</label>
+                <textarea id="report-desc" placeholder="E.g., Large tree blocked both lanes, water rising." class="form-input"></textarea>
+              </div>
+              <button class="action-btn-danger" onclick="submitHazardReport()">
+                Submit Hazard Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Interactive Map Canvas -->
+          <div class="map-view-canvas-container">
+            <div class="weather-toggle-bar">
+              <span class="weather-label">Map Overlays:</span>
+              <button class="overlay-toggle active" id="btn-wind-overlay" onclick="toggleWeatherOverlay('wind')">
+                <i data-lucide="wind"></i> Wind Vectors
+              </button>
+              <button class="overlay-toggle" id="btn-rain-overlay" onclick="toggleWeatherOverlay('rain')">
+                <i data-lucide="cloud-rain"></i> Satellite Radar
+              </button>
+            </div>
+
+            <!-- The Simulated Interactive Map Grid -->
+            <div class="simulated-map" id="map-grid">
+              
+              <!-- Map Grid SVG Background for Routes and Sectors -->
+              <svg class="map-svg-routes" id="map-svg-canvas" viewBox="0 0 800 500">
+                <!-- Outer boundary grid lines -->
+                <line x1="0" y1="250" x2="800" y2="250" stroke="rgba(255,255,255,0.05)" stroke-dasharray="5,5" />
+                <line x1="400" y1="0" x2="400" y2="500" stroke="rgba(255,255,255,0.05)" stroke-dasharray="5,5" />
+
+                <!-- Road networks (Simulated Routes) -->
+                <!-- Route 1: North to Downtown -->
+                <path d="M 400,60 L 400,280" class="road-path safe" id="road-north-downtown" />
+                <!-- Route 2: Downtown to South Coast -->
+                <path d="M 400,280 L 480,440" class="road-path hazard" id="road-downtown-southcoast" />
+                <!-- Route 3: East to Downtown -->
+                <path d="M 680,180 L 400,280" class="road-path safe" id="road-east-downtown" />
+                <!-- Alternative detour route: East to South Coast -->
+                <path d="M 680,180 L 600,320 L 480,440" class="road-path safe" id="road-detour-east-south" />
+                
+                <!-- Overlay Animations (Wind or Rain) -->
+                <g class="weather-layers">
+                  <path id="wind-streamers" class="wind-overlay-path visible" d="M -50,100 Q 200,50 400,120 T 850,90 M -50,250 Q 200,200 400,300 T 850,220 M -50,400 Q 200,350 400,420 T 850,380" />
+                  <rect id="radar-rain" class="radar-overlay hidden" x="100" y="100" width="600" height="300" rx="30" />
+                </g>
+
+                <!-- Navigation Path Highlight Layer -->
+                <path id="active-navigation-path" class="navigation-active-path hidden" d="" />
+              </svg>
+
+              <!-- Map Overlay Sectors (HTML Elements inside Map Container) -->
+              <div class="map-label sector-a" style="left: 45%; top: 5%;">Sector A (North)</div>
+              <div class="map-label sector-b" style="left: 75%; top: 30%;">Sector B (East)</div>
+              <div class="map-label sector-c" style="left: 45%; top: 50%;">Sector C (Downtown)</div>
+              <div class="map-label sector-d" style="left: 55%; top: 85%;">Sector D (South Coast)</div>
+
+              <!-- Map Markers container -->
+              <div id="map-markers-container">
+                <!-- Markers will be rendered dynamically by app.js -->
+              </div>
+
+              <!-- Active Marker Info Fly-out Panel -->
+              <div class="marker-flyout-card hidden" id="marker-detail-panel">
+                <button class="flyout-close-btn" onclick="hideFlyout()">&times;</button>
+                <div class="flyout-header">
+                  <span class="badge" id="flyout-badge">Shelter</span>
+                  <h4 id="flyout-title">Shelter 1</h4>
+                </div>
+                <div class="flyout-body">
+                  <p class="flyout-status" id="flyout-status">Capacity: 75/100 beds occupied</p>
+                  <p class="flyout-desc" id="flyout-desc">Full medical team, hot meals served daily.</p>
+                  <div class="flyout-meta">
+                    <span id="flyout-meta-tag"><i data-lucide="shield-check"></i> Safe Zone</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick map status legend -->
+            <div class="map-legend">
+              <span class="legend-item"><i data-lucide="home" class="legend-icon green"></i> Safe Shelter</span>
+              <span class="legend-item"><i data-lucide="shield-alert" class="legend-icon red"></i> Danger Hazard</span>
+              <span class="legend-item"><i data-lucide="activity" class="legend-icon blue"></i> Medical Help</span>
+              <span class="legend-item"><i data-lucide="waves" class="legend-icon blue-light"></i> Water Logging Area</span>
+              <span class="legend-item"><span class="road-legend safe"></span> Safe Route</span>
+              <span class="legend-item"><span class="road-legend blocked"></span> Blocked/Unsafe Route</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI Disaster Response Assistant -->
+      <section class="tab-panel" id="ai-assistant-panel">
+        <div class="ai-chat-layout">
+          <!-- Chat Info & Guides -->
+          <div class="chat-guides-card">
+            <h3><i data-lucide="book-open"></i> Disaster Safety Guides</h3>
+            <p>Immediate guidelines backed by emergency response squads.</p>
+            
+            <div class="guide-tabs">
+              <button class="guide-tab-btn active" onclick="switchGuide('flood')">Flood</button>
+              <button class="guide-tab-btn" onclick="switchGuide('cyclone')">Cyclone</button>
+              <button class="guide-tab-btn" onclick="switchGuide('earthquake')">Earthquake</button>
+            </div>
+
+            <div class="guide-content-box" id="active-guide-box">
+              <!-- Dynamically populated by JS -->
+            </div>
+
+            <div class="info-alert-box">
+              <i data-lucide="radio" class="alert-icon-radio"></i>
+              <div>
+                <h5>Offline Note</h5>
+                <p>LifeBridge AI stores local emergency safety data that is fully accessible even during networking outage scenarios.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Chat Container -->
+          <div class="chat-container">
+            <div class="chat-header">
+              <div class="chat-bot-avatar">
+                <i data-lucide="bot"></i>
+              </div>
+              <div class="chat-bot-details">
+                <h4>LifeBridge Safety Assistant</h4>
+                <p><span class="status-dot green"></span> Connected • Multi-Agent Emergency Brain</p>
+              </div>
+            </div>
+            
+            <!-- Messages area -->
+            <div class="chat-messages-area" id="chat-messages">
+              <div class="message system-msg">
+                <p>Welcome to LifeBridge AI. I am your emergency response virtual assistant. I can help find shelters, calculate safe routes, compute necessary food/water supplies, and provide immediate survival guidance. Ask me anything.</p>
+              </div>
+              <div class="message assistant">
+                <p>Hello! How can I help you stay safe today? Select one of the quick options below or type your emergency question.</p>
+              </div>
+            </div>
+
+            <!-- Predefined query tags -->
+            <div class="query-tags-container">
+              <button class="query-tag-btn" onclick="sendSuggestedQuery('Where is the nearest shelter?')">
+                Find Nearest Shelter
+              </button>
+              <button class="query-tag-btn" onclick="sendSuggestedQuery('What is the safest evacuation route right now?')">
+                Safe Evacuation Road
+              </button>
+              <button class="query-tag-btn" onclick="sendSuggestedQuery('How many liters of water do I need for 4 people?')">
+                Supply Ration Calculation
+              </button>
+              <button class="query-tag-btn" onclick="sendSuggestedQuery('Immediate actions during an earthquake')">
+                Earthquake Procedures
+              </button>
+            </div>
+
+            <!-- Input area -->
+            <div class="chat-input-bar">
+              <input type="text" id="chat-user-input" placeholder="Type your disaster guidance request..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
+              <button class="chat-send-btn" onclick="sendChatMessage()">
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Missing Persons Bulletin Board -->
+      <section class="tab-panel" id="missing-registry-panel">
+        <div class="split-registry-layout">
+          <!-- Left side: Register Form -->
+          <div class="registry-form-card">
+            <h3><i data-lucide="user-plus"></i> Register a Missing Person</h3>
+            <p class="section-desc">Submit details of relatives or friends who are missing or whom you are looking for.</p>
+            
+            <form id="missing-person-form" onsubmit="registerMissingPerson(event)">
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Full Name</label>
+                  <input type="text" id="missing-name" required placeholder="E.g., Jane Doe" class="form-input">
+                </div>
+                <div class="form-group col-6">
+                  <label>Age</label>
+                  <input type="number" id="missing-age" required placeholder="Age" class="form-input">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Last Known Location / Sector</label>
+                <select id="missing-location" class="form-select">
+                  <option value="Sector A">Sector A (North)</option>
+                  <option value="Sector B">Sector B (East)</option>
+                  <option value="Sector C">Sector C (Downtown)</option>
+                  <option value="Sector D">Sector D (South Coast)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Physical Description / Wearing</label>
+                <textarea id="missing-description" required placeholder="Wearing a yellow raincoat, height 5'6\", black backpack..." class="form-input"></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Contact Relative Name</label>
+                  <input type="text" id="missing-contact-name" required placeholder="Your Name" class="form-input">
+                </div>
+                <div class="form-group col-6">
+                  <label>Contact Phone</label>
+                  <input type="tel" id="missing-contact-phone" required placeholder="Contact Number" class="form-input">
+                </div>
+              </div>
+
+              <button type="submit" class="action-btn-primary full-width">
+                Submit Missing Person Report
+              </button>
+            </form>
+          </div>
+
+          <!-- Right side: Bulletin Board List -->
+          <div class="registry-listings-container">
+            <div class="registry-header-bar">
+              <h3><i data-lucide="users-round"></i> Missing Persons Directory</h3>
+              <div class="registry-search-bar">
+                <input type="text" id="search-missing-name" placeholder="Search by name..." oninput="filterMissingPersons()">
+                <select id="filter-missing-status" onchange="filterMissingPersons()" class="form-select-sm">
+                  <option value="all">All Statuses</option>
+                  <option value="Missing">Status: Missing</option>
+                  <option value="Safe">Status: Safe</option>
+                  <option value="Reunited">Status: Reunited</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Card Grid -->
+            <div class="listings-grid" id="missing-persons-grid">
+              <!-- Dynamically populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Community Aid Hub -->
+      <section class="tab-panel" id="community-aid-panel">
+        <div class="aid-hub-layout">
+          <!-- Request / Offer posting side -->
+          <div class="aid-form-card">
+            <h3><i data-lucide="heart-handshake"></i> Offer Help or Request Resources</h3>
+            <p>Disaster response is a community action. Register your support capability or file a supply shortage request.</p>
+
+            <div class="form-toggle-switch">
+              <button class="toggle-switch-btn active" id="btn-switch-aid-request" onclick="switchAidFormType('request')">Request Aid</button>
+              <button class="toggle-switch-btn" id="btn-switch-aid-offer" onclick="switchAidFormType('offer')">Offer Aid</button>
+            </div>
+
+            <form id="aid-post-form" onsubmit="submitAidPost(event)">
+              <div class="form-group">
+                <label id="aid-item-label">Needed Supplies / Resource Type</label>
+                <select id="aid-category" class="form-select">
+                  <option value="Water & Food">Water & Food Rations</option>
+                  <option value="Blankets & Clothing">Blankets & Clothing</option>
+                  <option value="First-Aid & Medical">First-Aid / Medical Kit</option>
+                  <option value="Transport & Rescue">Transport / Evacuation Vehicle</option>
+                  <option value="Volunteer Power">Volunteer Hands (Physical work)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Target Location / Address</label>
+                <input type="text" id="aid-location" required placeholder="E.g., Room 12, Community Shelter 2 or Sector B Road" class="form-input">
+              </div>
+
+              <div class="form-group">
+                <label>Details & Urgency</label>
+                <textarea id="aid-details" required placeholder="Provide quantity details, urgency level, or special conditions..." class="form-input"></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Contact Name</label>
+                  <input type="text" id="aid-contact-name" required placeholder="Your Name" class="form-input">
+                </div>
+                <div class="form-group col-6">
+                  <label>Phone Number</label>
+                  <input type="tel" id="aid-contact-phone" required placeholder="Phone Number" class="form-input">
+                </div>
+              </div>
+
+              <button type="submit" class="action-btn-primary full-width" id="btn-aid-submit">
+                Post Request
+              </button>
+            </form>
+          </div>
+
+          <!-- Matching Lists -->
+          <div class="aid-lists-container">
+            <div class="aid-lists-header">
+              <h3>Live Community Board</h3>
+              <div class="aid-tabs">
+                <button class="aid-tab-btn active" id="tab-btn-requests" onclick="toggleAidListDisplay('requests')">Active Requests</button>
+                <button class="aid-tab-btn" id="tab-btn-offers" onclick="toggleAidListDisplay('offers')">Available Offers</button>
+              </div>
+            </div>
+
+            <div class="aid-cards-grid" id="aid-board-grid">
+              <!-- Dynamically populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Emergency Supply Planner -->
+      <section class="tab-panel" id="supply-planner-panel">
+        <div class="supply-planner-layout">
+          <!-- Input Calculator Card -->
+          <div class="planner-config-card">
+            <h3><i data-lucide="calculator"></i> Supply Calculator</h3>
+            <p>Compute emergency rations recommended by international relief standards based on your family count and disaster duration.</p>
+
+            <div class="form-group">
+              <label>Number of Family Members</label>
+              <input type="number" id="planner-people" value="4" min="1" max="25" class="form-input" oninput="calculateSupplies()">
+            </div>
+
+            <div class="form-group">
+              <label>Disaster Duration (Days)</label>
+              <select id="planner-days" class="form-select" onchange="calculateSupplies()">
+                <option value="3">3 Days (Immediate alert range)</option>
+                <option value="7" selected>7 Days (Standard precaution range)</option>
+                <option value="14">14 Days (Severe cyclone/floods isolation)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Primary Threat Type</label>
+              <select id="planner-threat" class="form-select" onchange="calculateSupplies()">
+                <option value="flood">Flood (Requires hygiene, purified water, floatation)</option>
+                <option value="cyclone">Cyclone (Requires battery power, plywood, structural support)</option>
+                <option value="earthquake">Earthquake (Requires dust masks, heavy gloves, whistle)</option>
+              </select>
+            </div>
+
+            <div class="planner-quick-tip">
+              <h5><i data-lucide="lightbulb" style="color:var(--amber);"></i> Pro Tip:</h5>
+              <p>Store emergency water supplies in sturdy, plastic containers. Keep food items in dry, air-tight containers away from moisture.</p>
+            </div>
+          </div>
+
+          <!-- Output Supplies Display -->
+          <div class="planner-results-card">
+            <div class="results-header">
+              <h3><i data-lucide="check-circle-2"></i> Calculated Survival Kit Checklist</h3>
+              <button class="btn-secondary-action" onclick="printChecklist()"><i data-lucide="printer"></i> Print List</button>
+            </div>
+            
+            <div class="supply-results-summary">
+              <div class="summary-metric">
+                <span class="metric-num" id="calc-summary-water">84L</span>
+                <span class="metric-label">Water Supply</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-num" id="calc-summary-food">24,000kcal</span>
+                <span class="metric-label">Food Supply</span>
+              </div>
+            </div>
+
+            <div class="checklist-category-container">
+              <!-- Essential Rations Category -->
+              <div class="checklist-section">
+                <h4><i data-lucide="droplet" style="color:var(--blue-light);"></i> Water & Food Rations</h4>
+                <ul class="checklist-items" id="checklist-rations">
+                  <!-- Dynamically populated -->
+                </ul>
+              </div>
+
+              <!-- First Aid & Hygiene -->
+              <div class="checklist-section">
+                <h4><i data-lucide="heart" style="color:var(--red);"></i> First-Aid & Hygiene</h4>
+                <ul class="checklist-items" id="checklist-medical">
+                  <!-- Dynamically populated -->
+                </ul>
+              </div>
+
+              <!-- Threat Specific Tools -->
+              <div class="checklist-section">
+                <h4><i data-lucide="wrench" style="color:var(--amber);"></i> Special Tools for <span id="threat-title-text">Flood</span></h4>
+                <ul class="checklist-items" id="checklist-tools">
+                  <!-- Dynamically populated -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: Crisis Stats & Analytics Dashboard -->
+      <section class="tab-panel" id="dashboard-stats-panel">
+        <div class="stats-dashboard-layout">
+          <!-- Top Row Metrics Cards -->
+          <div class="stats-counters-row">
+            <div class="stat-counter-card">
+              <div class="card-icon blue"><i data-lucide="activity"></i></div>
+              <div class="card-data">
+                <h4 id="stat-active-incidents">7</h4>
+                <span>Active Hazards</span>
+              </div>
+            </div>
+            <div class="stat-counter-card">
+              <div class="card-icon green"><i data-lucide="home"></i></div>
+              <div class="card-data">
+                <h4 id="stat-shelter-capacity">280 / 400</h4>
+                <span>Shelter Occupancy</span>
+              </div>
+            </div>
+            <div class="stat-counter-card">
+              <div class="card-icon orange"><i data-lucide="heart-handshake"></i></div>
+              <div class="card-data">
+                <h4 id="stat-volunteers">42</h4>
+                <span>Active Responders</span>
+              </div>
+            </div>
+            <div class="stat-counter-card">
+              <div class="card-icon purple"><i data-lucide="user-check"></i></div>
+              <div class="card-data">
+                <h4 id="stat-safe-registries">128</h4>
+                <span>Marked Safe Today</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Dynamic SVG Charts -->
+          <div class="charts-row">
+            <!-- Left Chart: Shelter Allocations (Pie Chart style) -->
+            <div class="chart-card">
+              <h3><i data-lucide="donut-chart"></i> Shelter Capacities</h3>
+              <div class="chart-wrapper">
+                <svg viewBox="0 0 200 200" class="donut-svg-chart">
+                  <!-- Simulated Donut/Pie Chart slice 1 (Shelter 1) -->
+                  <circle cx="100" cy="100" r="70" class="donut-underlay" />
+                  <circle cx="100" cy="100" r="70" class="donut-slice slice-1" />
+                  <circle cx="100" cy="100" r="70" class="donut-slice slice-2" />
+                  <circle cx="100" cy="100" r="70" class="donut-slice slice-3" />
+                  <div class="donut-center-label">
+                    <span class="donut-label-val">70%</span>
+                    <span class="donut-label-txt">Full</span>
+                  </div>
+                </svg>
+              </div>
+              <div class="chart-legend-box">
+                <span class="legend-dot s1"></span> Shelter 1 (75/100)
+                <span class="legend-dot s2"></span> Shelter 2 (145/200)
+                <span class="legend-dot s3"></span> Shelter 3 (60/100)
+              </div>
+            </div>
+
+            <!-- Right Chart: Active Incidents by Category (Bar Chart style) -->
+            <div class="chart-card">
+              <h3><i data-lucide="bar-chart-2"></i> Hazards by Sector</h3>
+              <div class="bar-chart-container">
+                <div class="bar-chart-row">
+                  <span class="bar-label">Sector A</span>
+                  <div class="bar-progress-wrapper">
+                    <div class="bar-fill s-a" style="width: 45%;"></div>
+                  </div>
+                  <span class="bar-val s-a">3</span>
+                </div>
+                <div class="bar-chart-row">
+                  <span class="bar-label">Sector B</span>
+                  <div class="bar-progress-wrapper">
+                    <div class="bar-fill s-b" style="width: 15%;"></div>
+                  </div>
+                  <span class="bar-val s-b">1</span>
+                </div>
+                <div class="bar-chart-row">
+                  <span class="bar-label">Sector C</span>
+                  <div class="bar-progress-wrapper">
+                    <div class="bar-fill s-c" style="width: 75%;"></div>
+                  </div>
+                  <span class="bar-val s-c">5</span>
+                </div>
+                <div class="bar-chart-row">
+                  <span class="bar-label">Sector D</span>
+                  <div class="bar-progress-wrapper">
+                    <div class="bar-fill s-d" style="width: 30%;"></div>
+                  </div>
+                  <span class="bar-val s-d">2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal Dialog: Status Updater -->
+    <div class="modal-backdrop hidden" id="status-modal">
+      <div class="status-modal-card">
+        <div class="modal-header">
+          <h3>Update Your Current Status</h3>
+          <button class="modal-close" onclick="toggleStatusModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Let family members and rescue coordinators know your situation. This status is registered under your IP/location.</p>
+          <div class="status-options">
+            <button class="status-select-btn safe active" onclick="setSelfStatus('Safe')">
+              <span class="status-dot green"></span>
+              <h4>I am Safe</h4>
+              <p>Sheltered, unharmed, having access to resources.</p>
+            </button>
+            <button class="status-select-btn isolated" onclick="setSelfStatus('Isolated')">
+              <span class="status-dot orange"></span>
+              <h4>Isolated / Need Supplies</h4>
+              <p>Safe but locked, food/water supplies running low.</p>
+            </button>
+            <button class="status-select-btn assistance" onclick="setSelfStatus('Need Assistance')">
+              <span class="status-dot red"></span>
+              <h4>Immediate Assistance</h4>
+              <p>Injured, in active danger, or requiring evacuation.</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Dialog: SOS Broadcast Simulator -->
+    <div class="modal-backdrop hidden" id="sos-modal">
+      <div class="sos-modal-card">
+        <div class="modal-header">
+          <h3 style="color:var(--red); display:flex; align-items:center; gap:8px;">
+            <i data-lucide="alert-octagon"></i> SOS EMERGENCY ALERT BROADCAST
+          </h3>
+          <button class="modal-close" onclick="toggleSOS()">&times;</button>
+        </div>
+        <div class="modal-body text-center">
+          <p>This simulates a cell-broadcast and emergency response center trigger, sending your immediate GPS Coordinates to local Search & Rescue command units.</p>
+          
+          <div class="sos-ping-visual">
+            <div class="ringring"></div>
+            <div class="ring-center"><i data-lucide="radio"></i></div>
+          </div>
+
+          <div class="coordinates-info">
+            <strong>SIMULATED GPS COORDINATES:</strong><br>
+            <span id="gps-coords">Detecting Location...</span>
+          </div>
+
+          <p class="emergency-contacts">
+            <strong>Emergency Dispatch Phone:</strong> 911 / 112 (Simulated)
+          </p>
+          
+          <button class="action-btn-danger full-width" onclick="toggleSOS()">
+            Cancel Emergency Broadcast
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <p>&copy; 2026 LifeBridge AI Disaster Response System. Made for social good.</p>
+      <div class="footer-links">
+        <a href="#offline">Offline Mode</a>
+        <a href="#terms">Volunteer Guidelines</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
