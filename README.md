@@ -11,6 +11,8 @@
 
 > **"When disaster strikes, every second counts. LifeBridge AI connects people to safety."**
 
+<img src="screenshot.png" alt="LifeBridge AI Dashboard Mockup" width="100%" style="border-radius: 12px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.1);" />
+
 </div>
 
 ---
